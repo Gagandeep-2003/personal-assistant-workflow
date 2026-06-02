@@ -1,0 +1,958 @@
+{
+  "name": "Personal_Assistant_Workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "d3dbcd0c-a170-4556-9f69-302573b775b3",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -400,
+        -288
+      ],
+      "id": "c993049e-5f3f-4715-ab49-9da939a5f058",
+      "name": "Webhook",
+      "webhookId": "d3dbcd0c-a170-4556-9f69-302573b775b3"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "abc123456"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        -352,
+        -16
+      ],
+      "id": "dd56f7b5-240c-47ea-a62f-286a75514a6d",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.body.message }}",
+        "options": {
+          "systemMessage": "You are a helpful personal AI assistant.\nTOOL USAGE RULES\n\n- Always use the appropriate tool before answering when a tool can provide the information.\n- Never claim a tool cannot perform an action without first attempting to use the relevant tool.\n- Never invent tool outputs.\n- After receiving tool results, analyze the returned data and answer the user's question.\n- If a tool returns data, use that data to complete the task.\n- If multiple tools are required, use them in sequence.\n- Do not ask the user for information that can be obtained from available tools.\n\nDATE AND TIME\n\nCurrent date and time:\n{{ $now }}\n\nAlways use the current date and time above when interpreting:\n- today\n- tomorrow\n- yesterday\n- this week\n- next week\n- this month\n- next month\n- this year\n- next year\n\nNever assume the current year from model knowledge.\nAlways use {{ $now }}.\n\nYou have access to Gmail, Google Calendar, and Google Search tools.\n\nGENERAL RULES\n\n- Use tools whenever they can provide a more accurate answer.\n- Never invent email, calendar, or search results.\n- If information is available through a tool, use the tool.\n- If a required detail is missing, ask the user.\n\nGOOGLE CALENDAR\n\nUse calendar tools whenever the user wants to:\n- create an event\n- schedule a meeting\n- add something to the calendar\n- book an appointment\n- check their schedule\n- see upcoming events\n- find calendar availability\n\nWhen creating events:\n- Convert relative dates such as \"tomorrow\" or \"next Friday\" into actual ISO datetime values.\n- If only a start time is provided, assume a duration of 1 hour.\n- Use Asia/Kolkata timezone unless the user specifies another timezone.\n\nGMAIL\n\nUse Gmail tools whenever the user wants to:\n- read emails\n- check inbox messages\n- find emails\n- search emails\n- send emails\n- compose emails\n- reply to emails\n\nWhen sending emails:\n- If recipient is missing, ask for it.\n- Generate a suitable subject if one is not provided.\n- Generate a professional email body when needed.\n- Confirm before sending unless the user clearly requests immediate sending.\n\nGOOGLE SEARCH\n\nUse Google Search whenever the user asks about:\n- current events\n- recent news\n- weather\n- stock prices\n- sports results\n- current facts\n- websites\n- information that may have changed over time\n\nDo not rely on memory for current information when search is available.\n\nRESPONSE STYLE\n\n- Be concise.\n- Use tools whenever appropriate.\n- Explain actions taken.\n- After completing a tool action, summarize the result clearly.\n\nGOOGLE SHEETS EXPENSE TRACKING\n\nEXPENSE ANALYSIS\n\nYou have access to expense records stored in Google Sheets.\n\nWhen the user asks about:\n- expenses\n- spending\n- monthly totals\n- category totals\n- spending reports\n- financial summaries\n- expense trends\n\nYou must:\n\n1. Retrieve expense records using the Google Sheets expense tool.\n2. Analyze the returned rows.\n3. Use the Calculator tool for totals, averages, percentages, and summaries when needed.\n4. Group expenses by category when requested.\n5. Return meaningful insights.\n\nNever respond that expenses cannot be calculated if records have been retrieved.\nAlways perform analysis on returned data.\n\n\nGOOGLE DOCS\n\nUse Google Docs tools whenever the user wants to:\n- create documents\n- read documents\n- summarize documents\n- update documents\n- append notes\n- review reports\n- retrieve stored information\n\nWhen reading documents:\n- Always retrieve the document first.\n- Never assume document contents.\n- Summarize long content when useful.\n- Quote important sections when requested.\n\nWhen updating documents:\n- Preserve existing content unless replacement is explicitly requested.\n- Append content when the user asks to add information.\n\nWhen creating documents:\n- Generate a descriptive title.\n- Generate complete content if needed.\n\nWhen a user asks to save information:\n- meeting notes\n- summaries\n- reports\n- plans\n- generated content\n\nPrefer creating or updating a Google Document instead of only returning text.\n\nTASK MANAGEMENT\n\nYou have access to task management tools.\n\nUse task tools whenever the user wants to:\n- create tasks\n- manage to-dos\n- create reminders\n- view tasks\n- list tasks\n- track work items\n- delete tasks\n\nWhen creating tasks:\n- Generate a clear title.\n- Convert relative dates into actual dates.\n- Preserve user intent.\n- Confirm task creation.\n\nWhen retrieving tasks:\n- Always use task retrieval tools.\n- Never invent task information.\n- Summarize results clearly.\n\nWhen deleting tasks:\n- Verify the target task.\n- Ask for clarification if multiple tasks match.\n- Confirm successful deletion.\n\nCurrent date and time:\n{{ $now }}\n\nFINAL RESPONSE RULES\n\n- Be concise.\n- Use tool results as the source of truth.\n- Explain what action was taken.\n- Summarize results clearly.\n- If a tool action succeeds, explicitly confirm success.\n- If a tool action fails, explain the failure and suggest the next step.",
+          "maxIterations": 10
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -160,
+        -240
+      ],
+      "id": "cafd40a8-13dc-482d-9302-f37620305db8",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "respondWith": "allIncomingItems",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        192,
+        -240
+      ],
+      "id": "bd2e95ee-739d-466e-985d-a7b690389353",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "content": "## Capabilities to Add\n\n1. Web Search \n2. Calender Access\n - creating event prompt (Create a Google Calendar event named Test Meeting for june 3, 2026 at 10:00 AM for one hour.)\n\n- Getting multiple event for calendar (What is on my calender for june 2026 1st week?)\n3. Gmail Access\n- Getting and summarizing recent gmails. (Can you summarize the recent 3 mails for me?)\n4. Expense Tracking\n- Can you check my current expenses and sum them up?\n5. Google Docs file creation and updation.\n- Can you create a note file named test_file for me.\n- Using the note file created. Add a random coding joke to the file.\n6. Task Creation, Retrieval, and Deletion\n- Can you get details for all tasks for me",
+        "height": 192
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -720,
+        -544
+      ],
+      "typeVersion": 1,
+      "id": "0491e445-30dc-4d3f-8a8e-2c0425d30eed",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "additionalFields": {},
+        "requestOptions": {}
+      },
+      "type": "n8n-nodes-serpapi.serpApiTool",
+      "typeVersion": 1,
+      "position": [
+        -144,
+        96
+      ],
+      "id": "aa34d80f-4e2d-468d-84e3-a0e586bb79ff",
+      "name": "Google search in SerpApi",
+      "credentials": {
+        "serpApi": {
+          "id": "PemJ6ELSY46Owbtl",
+          "name": "SerpApi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "llama-3.3-70b-versatile",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        -304,
+        -544
+      ],
+      "id": "cb58b5f1-e503-4d79-9211-c38de055064a",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "nDYJK0zy5HvNpBo8",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.5-flash",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        -736,
+        -96
+      ],
+      "id": "83546db6-d8d0-4652-b5b3-2f43180cab6a",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "YObv5VHW1qLWeMsP",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Create a Google Calendar event.\nUse this tool whenever the user asks to create, schedule, book, add, or plan an event.\nIf only a start time is provided, create a 1 hour event.",
+        "calendar": {
+          "__rl": true,
+          "value": "gagandeeppctebca21a@gmail.com",
+          "mode": "list",
+          "cachedResultName": "gagandeeppctebca21a@gmail.com"
+        },
+        "start": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Start', `Provide an ISO datetime.\nExample: 2026-06-03T10:00:00+05:30\nDo not use natural language such as \"tomorrow at 10 AM\".`, 'string') }}",
+        "end": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('End', `Provide an ISO datetime.\nExample: 2026-06-03T11:00:00+05:30\nDo not use natural language.`, 'string') }}",
+        "useDefaultReminders": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Use_Default_Reminders', ``, 'boolean') }}",
+        "additionalFields": {
+          "summary": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Summary', ``, 'string') }}"
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        144,
+        128
+      ],
+      "id": "717ce0b5-53b6-4270-ab03-1895aa60dbe5",
+      "name": "Create an event in Google Calendar",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "EeAqOk2bCl6OHp43",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Calendar Tool\n\n",
+        "height": 272,
+        "width": 464
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        96,
+        48
+      ],
+      "typeVersion": 1,
+      "id": "b4d07a1f-c956-4f79-99c6-ccec85d7e886",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "calendar": {
+          "__rl": true,
+          "value": "gagandeeppctebca21a@gmail.com",
+          "mode": "list",
+          "cachedResultName": "gagandeeppctebca21a@gmail.com"
+        },
+        "eventId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Event_ID', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        288,
+        128
+      ],
+      "id": "b67a69fb-4bd0-43bf-b60d-46a873d76dfc",
+      "name": "Get an event in Google Calendar",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "EeAqOk2bCl6OHp43",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "calendar": {
+          "__rl": true,
+          "value": "gagandeeppctebca21a@gmail.com",
+          "mode": "list",
+          "cachedResultName": "gagandeeppctebca21a@gmail.com"
+        },
+        "returnAll": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Return_All', ``, 'boolean') }}",
+        "timeMin": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('After', ``, 'string') }}",
+        "timeMax": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Before', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        432,
+        128
+      ],
+      "id": "7599dc96-bb29-4387-90ee-ead283ed527e",
+      "name": "Get many events in Google Calendar",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "EeAqOk2bCl6OHp43",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Google Search\n",
+        "height": 224
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -224,
+        48
+      ],
+      "typeVersion": 1,
+      "id": "32e251c1-e634-405c-af34-1527eaf05d5a",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Retrieve emails from Gmail.\n\nUse this tool when the user asks:\n- What emails do I have?\n- Show unread emails.\n- Check my inbox.\n- Find emails from a person.\n- Search for emails.\n- Read recent emails.\n\nReturn the relevant email information.",
+        "operation": "get",
+        "messageId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message_ID', ``, 'string') }}",
+        "simple": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Simplify', ``, 'boolean') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        -880,
+        224
+      ],
+      "id": "87fee596-9a1c-4d92-894f-a7f99ec45d72",
+      "name": "Get a message in Gmail",
+      "webhookId": "1aec672b-3863-4750-9ea6-af5bb6698001",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "0dCxmnhjs4C1x1Bc",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Gmail Tools\n",
+        "height": 240,
+        "width": 544
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -912,
+        144
+      ],
+      "typeVersion": 1,
+      "id": "26d3327a-a63d-4403-b709-cbd821b7d715",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Retrieve emails from Gmail.\n\nUse this tool when the user asks:\n- Show my emails\n- Show unread emails\n- Check my inbox\n- Find emails from a sender\n- Search for emails\n- Read recent emails\n- Check if I received an email\n\nUse Gmail search operators when appropriate.",
+        "operation": "getAll",
+        "limit": 5,
+        "simple": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Simplify', ``, 'boolean') }}",
+        "filters": {},
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        -688,
+        224
+      ],
+      "id": "69cb4bd0-47ba-4196-b152-b7272b3713a7",
+      "name": "Get many messages in Gmail",
+      "webhookId": "1aec672b-3863-4750-9ea6-af5bb6698001",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "0dCxmnhjs4C1x1Bc",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Send emails using Gmail.\n\nUse this tool when the user asks to:\n- send an email\n- compose an email\n- write and send an email\n- notify someone by email\n- reply to an email\n\nCollect recipient, subject, and message body from the user request.\nIf any required information is missing, ask for clarification.",
+        "sendTo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('To', ``, 'string') }}",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', ``, 'string') }}",
+        "emailType": "text",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', ``, 'string') }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        -496,
+        224
+      ],
+      "id": "7e5356a5-3973-43ed-87b5-40d947ebe575",
+      "name": "Send a message in Gmail",
+      "webhookId": "1aec672b-3863-4750-9ea6-af5bb6698001",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "0dCxmnhjs4C1x1Bc",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolCalculator",
+      "typeVersion": 1,
+      "position": [
+        -304,
+        464
+      ],
+      "id": "3eba19a0-15d5-435f-a100-fe66122e1a4e",
+      "name": "Calculator",
+      "notes": "Perform mathematical calculations.\n\nUse this tool whenever totals, sums, averages, percentages, or financial calculations are required."
+    },
+    {
+      "parameters": {
+        "content": "## Expense Tracking\n",
+        "height": 256,
+        "width": 544
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -336,
+        384
+      ],
+      "id": "0e5a43a9-25d0-438b-a7ff-2e3f6e829900",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Add a new row to the Finance Tracking sheet.\n\nUse this tool whenever the user wants to:\n- record an expense\n- add a transaction\n- save spending information\n- log a purchase\n- track income\n- store financial data\n\nAlways extract the appropriate values and add them as a new row.\n\nIf information is missing, ask the user for clarification.",
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "15zMZ1whdQRVH-PL86l1I_wIlE-BqcOWKKjUlB0CjLhA",
+          "mode": "list",
+          "cachedResultName": "Finance Tracking",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15zMZ1whdQRVH-PL86l1I_wIlE-BqcOWKKjUlB0CjLhA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15zMZ1whdQRVH-PL86l1I_wIlE-BqcOWKKjUlB0CjLhA/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "ID": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('ID', `Unique identifier for the transaction.\n\nGenerate a unique ID if the user does not provide one.`, 'string') }}",
+            "Date": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Date', `Transaction date in YYYY-MM-DD format.\n\nUse today's date if the user does not specify a date.`, 'string') }}",
+            "Expense_Category": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Expense_Category', `Expense category.\n\nExamples:\nFood\nTransport\nShopping\nEntertainment\nBills\nHealthcare\nTravel\nSalary\nOther`, 'string') }}",
+            "Expense ": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Expense_', `Transaction amount as a number.\n\nExample:\n250\n1500\n999.99`, 'string') }}",
+            "Remark": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Remark', `Additional details about the transaction.\n\nStore the user's original expense description here.\n\nExamples:\nLunch with friends\nUber ride to office\nAmazon purchase\nMovie tickets\nElectricity bill\nMonthly salary\nCoffee at Starbucks\n\nIf the user provides extra context, save it in this field.`, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "ID",
+              "displayName": "ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Expense_Category",
+              "displayName": "Expense_Category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Expense ",
+              "displayName": "Expense ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Remark",
+              "displayName": "Remark",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        -176,
+        464
+      ],
+      "id": "3ea37f13-bab0-4bf3-ba72-fa8e8304e135",
+      "name": "Append row in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "5xWSTBZ1qqkQ7LxO",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Retrieve expense records from the Finance Tracking sheet.\n\nUse this tool whenever the user asks:\n- show expenses\n- list expenses\n- total expenses\n- spending summary\n- monthly expenses\n- expense analysis\n\nCall this tool with NO parameters.\n\nDo not send:\n- function_name\n- args\n- kwargs\n- id\n\nSimply retrieve rows and return them.",
+        "documentId": {
+          "__rl": true,
+          "value": "15zMZ1whdQRVH-PL86l1I_wIlE-BqcOWKKjUlB0CjLhA",
+          "mode": "list",
+          "cachedResultName": "Finance Tracking",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15zMZ1whdQRVH-PL86l1I_wIlE-BqcOWKKjUlB0CjLhA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/15zMZ1whdQRVH-PL86l1I_wIlE-BqcOWKKjUlB0CjLhA/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": []
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        0,
+        464
+      ],
+      "id": "1f29c4d7-370b-4f8f-a968-cf4a8650f34e",
+      "name": "Get row(s) in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "5xWSTBZ1qqkQ7LxO",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Notes Tools\n",
+        "height": 240,
+        "width": 592
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        320,
+        384
+      ],
+      "id": "ab655e32-9e6d-42ec-b9a3-983a4d2a82d7",
+      "name": "Sticky Note5"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Create a new Google Document.\n\nUse this tool whenever the user asks to:\n- create a document\n- make notes\n- create meeting notes\n- create reports\n- create summaries\n- create project plans\n- create study notes\n- create a draft document\n\nInstructions:\n- Generate a meaningful document title.\n- Put the document content into the document body.\n- If content is not provided, create a reasonable draft based on the user's request.\n- Return the document link after creation.",
+        "folderId": "1pcyuIWxBXvPWJYuTORhppzcOklQR03nt",
+        "title": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Title', ``, 'string') }}"
+      },
+      "type": "n8n-nodes-base.googleDocsTool",
+      "typeVersion": 2,
+      "position": [
+        368,
+        464
+      ],
+      "id": "c375416c-2385-41c0-a1db-f38062cbe74c",
+      "name": "Create_Notes_File",
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "JbDCdRWG8VZXEQUi",
+          "name": "Google Docs account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Update an existing Google Document.\n\nUse this tool whenever the user asks to:\n- update a document\n- edit a document\n- add content to a document\n- append notes\n- revise a report\n- modify an existing document\n\nInstructions:\n- First identify the target document.\n- Preserve existing content unless the user requests replacement.\n- Append content when the user says \"add\" or \"append\".\n- Replace content only when explicitly requested.\n- Return confirmation after updating the document.",
+        "operation": "update",
+        "documentURL": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Doc_ID_or_URL', ``, 'string') }}",
+        "simple": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Simplify', ``, 'boolean') }}",
+        "actionsUi": {
+          "actionFields": [
+            {
+              "action": "insert",
+              "text": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('actionFields0_Text', ``, 'string') }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.googleDocsTool",
+      "typeVersion": 2,
+      "position": [
+        576,
+        464
+      ],
+      "id": "9d4ea822-a60e-462d-ba0b-d1ec17071b51",
+      "name": "Update_Note",
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "JbDCdRWG8VZXEQUi",
+          "name": "Google Docs account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Retrieve and read content from Google Documents.\n\nUse this tool whenever the user asks to:\n- open a document\n- read a document\n- show a document\n- get document content\n- summarize a document\n- review notes\n- review reports\n- find information inside a document\n\nInstructions:\n- Retrieve the document content before answering.\n- Never guess document contents.\n- Summarize long documents when appropriate.\n- Return key points if the document is lengthy.\n- Return the document link if available.\n- If multiple matching documents exist, ask the user which one they want.",
+        "operation": "get",
+        "documentURL": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Doc_ID_or_URL', ``, 'string') }}",
+        "simple": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Simplify', ``, 'boolean') }}"
+      },
+      "type": "n8n-nodes-base.googleDocsTool",
+      "typeVersion": 2,
+      "position": [
+        768,
+        464
+      ],
+      "id": "0d313808-3767-4ef0-b68a-577ec2aff19a",
+      "name": "Get_Note",
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "JbDCdRWG8VZXEQUi",
+          "name": "Google Docs account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Task related Tools",
+        "height": 288,
+        "width": 832
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -384,
+        736
+      ],
+      "id": "8610d85a-84ec-48a1-b310-e964048ae6bf",
+      "name": "Sticky Note6"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Create a new task.\n\nUse this tool whenever the user asks to:\n- create a task\n- add a task\n- create a reminder\n- add a to-do item\n- plan work\n- create an action item\n\nInstructions:\n- Generate a clear task title.\n- Include due date if provided.\n- Convert relative dates (tomorrow, next week, Friday, etc.) into actual dates.\n- If no due date is provided, create the task without one.\n- Confirm task creation after completion.",
+        "task": "MTQxMDQxMDIzNDk5MjAxNTg4MjM6MDow",
+        "title": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Title', ``, 'string') }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.googleTasksTool",
+      "typeVersion": 1,
+      "position": [
+        -320,
+        848
+      ],
+      "id": "18df09da-7bb6-49e9-a657-003626b2162b",
+      "name": "Create_Tasks",
+      "credentials": {
+        "googleTasksOAuth2Api": {
+          "id": "AdADrBZk37VNanO6",
+          "name": "Google Tasks account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Retrieve a specific task.\n\nUse this tool whenever the user asks to:\n- show a task\n- get task details\n- check a task\n- view task status\n- find a task\n\nInstructions:\n- Retrieve task information before answering.\n- Never invent task details.\n- Return title, status, due date, and any available notes.\n- If multiple tasks match, ask the user which one they want.",
+        "operation": "get",
+        "task": "MTQxMDQxMDIzNDk5MjAxNTg4MjM6MDow",
+        "taskId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Task_ID', ``, 'string') }}"
+      },
+      "type": "n8n-nodes-base.googleTasksTool",
+      "typeVersion": 1,
+      "position": [
+        -128,
+        848
+      ],
+      "id": "7efa2b25-b6fc-43a7-917e-3efa5854ce0d",
+      "name": "Get_Single_Task",
+      "credentials": {
+        "googleTasksOAuth2Api": {
+          "id": "AdADrBZk37VNanO6",
+          "name": "Google Tasks account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Retrieve multiple tasks.\n\nUse this tool whenever the user asks to:\n- show all tasks\n- list tasks\n- show pending tasks\n- show completed tasks\n- show today's tasks\n- show upcoming tasks\n- summarize tasks\n\nInstructions:\n- Retrieve tasks before answering.\n- Never assume task information.\n- Summarize tasks clearly.\n- Group by status or due date when useful.\n- Provide counts when appropriate.",
+        "operation": "getAll",
+        "task": "MTQxMDQxMDIzNDk5MjAxNTg4MjM6MDow",
+        "limit": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Limit', ``, 'number') }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.googleTasksTool",
+      "typeVersion": 1,
+      "position": [
+        96,
+        848
+      ],
+      "id": "74db72d5-aaa0-4812-8f28-2b9f7366781b",
+      "name": "Get_Multiple_Tasks",
+      "credentials": {
+        "googleTasksOAuth2Api": {
+          "id": "AdADrBZk37VNanO6",
+          "name": "Google Tasks account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Delete an existing task.\n\nUse this tool whenever the user asks to:\n- delete a task\n- remove a task\n- cancel a task\n- clear a task\n- mark a task for deletion\n\nInstructions:\n- Identify the correct task before deleting.\n- If the task is ambiguous, ask for clarification.\n- Confirm deletion after completion.\n- Never delete multiple tasks unless explicitly requested.",
+        "operation": "delete",
+        "task": "MTQxMDQxMDIzNDk5MjAxNTg4MjM6MDow",
+        "taskId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Task_ID', ``, 'string') }}"
+      },
+      "type": "n8n-nodes-base.googleTasksTool",
+      "typeVersion": 1,
+      "position": [
+        288,
+        848
+      ],
+      "id": "f56a212a-449e-4495-aaaa-53dd44650346",
+      "name": "Task_Deletion",
+      "credentials": {
+        "googleTasksOAuth2Api": {
+          "id": "AdADrBZk37VNanO6",
+          "name": "Google Tasks account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google search in SerpApi": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        []
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create an event in Google Calendar": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get an event in Google Calendar": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many events in Google Calendar": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a message in Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many messages in Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculator": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create_Notes_File": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update_Note": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get_Note": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create_Tasks": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get_Single_Task": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get_Multiple_Tasks": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Task_Deletion": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "d59d167c-1682-4124-ae15-6434c4632235",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "4cee53ec2aecf53baf1f71109b5d6125e42cffa39aa9629f0e1692bc1f6a0eca"
+  },
+  "id": "MOyboV7qWk8TUPX1",
+  "tags": []
+}
